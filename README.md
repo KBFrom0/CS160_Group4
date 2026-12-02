@@ -1,9 +1,17 @@
 # Personal Finance Manager
 
 Final project – Introduction to Programming (CS160), FIT – VNU-HCMUS.
-A Windows desktop application in C++ for managing personal income, expenses, wallets,
-recurring transactions and statistics, with a dashboard and charts.
-Data is saved to a binary file.
+A Windows application in C++ for managing personal income, expenses, wallets,
+recurring transactions and statistics. Data is saved to a binary file.
+
+It comes in two versions that share the same logic and the same data files:
+
+| Version | File | Interface |
+|---------|------|-----------|
+| **Console (CLI)** – required by the assignment | `bin\PersonalFinanceManagerCLI.exe` | Text menus, keyboard input |
+| **Window (GUI)** – optional extra | `bin\PersonalFinanceManager.exe` | Dashboard with cards and charts (Dear ImGui) |
+
+An account created in one version can be used in the other.
 
 ## Team (Group 4)
 
@@ -19,17 +27,33 @@ Data is saved to a binary file.
 Install the requirements first: see **[REQUIREMENTS.md](REQUIREMENTS.md)** (only MSYS2 g++).
 
 ```bat
-run.bat            :: build + open the app (double-click)
-build.bat          :: only build -> bin\PersonalFinanceManager.exe
-build.bat test     :: build + run unit tests
+run.bat            :: build + open the app; asks: 1 = console, 2 = window
+run.bat cli        :: build + open the console version
+run.bat gui        :: build + open the window version
+build.bat          :: only build both -> bin\PersonalFinanceManagerCLI.exe, bin\PersonalFinanceManager.exe
+build.bat cli      :: only build the console version (a few seconds)
+build.bat gui      :: only build the window version
+build.bat test     :: build both + run unit tests
 build.bat clean    :: delete bin\ (rebuilds the libraries next time)
 ```
 
-The first build compiles the GUI libraries once (~2 minutes); later builds take a few seconds.
+The first window build compiles the GUI libraries once (~2 minutes); later builds take a few seconds.
+The console version does not need these libraries.
 
-### First run
+### First run (console version)
 
-1. Run `run.bat`. The app opens on the **Get Started** screen.
+1. Run `run.bat cli`. The app opens on the **Get Started** menu: type a number and press Enter.
+2. Choose **2. Create account** and enter a nickname, a username and a password
+   (the password is shown as `*`). You are logged in and see the **Dashboard**.
+3. Choose **5. Master data** to add wallets, expense categories and income sources,
+   then **1. Add income** / **2. Add expense**.
+4. In forms, press Enter to keep the value shown in `[brackets]` (e.g. today's date);
+   choose `0` in a list to cancel. Every form asks for confirmation before saving, and
+   after each finished function the app goes back to the Dashboard.
+
+### First run (window version)
+
+1. Run `run.bat gui`. The app opens on the **Get Started** screen.
 2. Click **Create account** and enter a nickname, a username (3–20 letters, digits, `_` or `.`)
    and a password (at least 6 characters). You are logged in right away.
 3. Add your wallets, expense categories and income sources in **Master Data**, then add
@@ -54,6 +78,22 @@ cmake --build build
 ```
 
 ## Screens
+
+### Console version
+
+| Menu | What it does |
+|------|--------------|
+| **Get Started** | 1 Log in, 2 Create account, 3 Forgot password, 0 Exit |
+| **Dashboard** | Total balance, wallet balances, this month's income / expense / net, 5 recent transactions, main menu |
+| **1 / 2 Add income / expense** | Date, source or category (by number), amount, wallet, description, confirm |
+| **3 Transactions** | All transactions newest first, 15 per page; search / filter by text, type, wallet; edit; delete |
+| **4 Recurring** | Monthly recurring income/expense with start date and optional end date; add / edit / delete |
+| **5 Master data** | Expense categories, income sources, wallets: add / rename / delete (refused while in use) |
+| **6 Statistics** | By date range, by date range & wallet, annual overview, annual income by source, annual expense by category |
+| **7 Settings** | Account and data file info, change password |
+| **8 Log out**, **0 Exit** | Save and leave |
+
+### Window version
 
 | Page | What it does |
 |------|--------------|
@@ -85,13 +125,19 @@ CS160_Project/
 │   ├── AnnualStatistics.h    # Logic: year-based statistics       (Khoa)
 │   ├── User.h                # Account model (username, nickname, password hash)
 │   ├── Auth.h                # Logic: register / log in, accounts file (Khoa)
-│   └── gui/                  # User interface
+│   ├── cli/                  # Console interface
+│   │   ├── Cli.h             # App state, log in / log out, main loop
+│   │   ├── Menus.h           # One function per menu (Dashboard, Transactions, ...)
+│   │   └── Console.h         # Colored output, tables, validated keyboard input
+│   └── gui/                  # Window interface
 │       ├── Gui.h             # App state, log in / log out, top bar, navigation
 │       ├── Pages.h           # One function per page (+ Get Started / Log in / Create account)
 │       ├── Images.h          # Loads PNG images (team photos) with Windows Imaging Component
 │       ├── Theme.h           # Colors, fonts, light/dark
 │       └── Widgets.h         # Cards, buttons, date picker, dialogs, toasts
-├── src/                      # .cpp files (+ src/gui/ for the interface)
+├── src/                      # .cpp files; main.cpp starts the window version
+│   ├── cli/                  # Console version (cli/main.cpp is its entry point)
+│   └── gui/                  # Window version
 ├── tests/                    # Unit tests (test_core.cpp)
 ├── third_party/              # Dear ImGui, ImPlot, icon header (see REQUIREMENTS.md)
 ├── assets/fonts/             # Font Awesome icons

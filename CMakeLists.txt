@@ -23,15 +23,23 @@ add_executable(PersonalFinanceManager WIN32 src/main.cpp ${LOGIC_SOURCES} ${GUI_
 target_include_directories(PersonalFinanceManager PRIVATE include)
 target_link_libraries(PersonalFinanceManager PRIVATE gui_libs d3d11 d3dcompiler dxgi dwmapi gdi32 imm32 windowscodecs ole32)
 
+# Console (CLI) version: same logic, text menus, no GUI libraries.
+file(GLOB CLI_SOURCES src/cli/*.cpp)
+add_executable(PersonalFinanceManagerCLI ${CLI_SOURCES} ${LOGIC_SOURCES})
+target_include_directories(PersonalFinanceManagerCLI PRIVATE include)
+
 add_executable(run_tests tests/test_core.cpp ${LOGIC_SOURCES})
 target_include_directories(run_tests PRIVATE include)
 
 if(MSVC)
     target_compile_options(PersonalFinanceManager PRIVATE /utf-8)
+    target_compile_options(PersonalFinanceManagerCLI PRIVATE /utf-8)
     target_compile_options(gui_libs PRIVATE /utf-8)
     # MSVC uses WinMain for WIN32 apps; use the normal main() instead.
     target_link_options(PersonalFinanceManager PRIVATE /ENTRY:mainCRTStartup)
 else()
     target_compile_options(PersonalFinanceManager PRIVATE -Wall -Wextra)
     target_link_options(PersonalFinanceManager PRIVATE -static)
+    target_compile_options(PersonalFinanceManagerCLI PRIVATE -Wall -Wextra)
+    target_link_options(PersonalFinanceManagerCLI PRIVATE -static)
 endif()
